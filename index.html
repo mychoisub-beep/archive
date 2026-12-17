@@ -34,6 +34,13 @@ select{border:1px solid var(--line);background:var(--bg);border-radius:8px;paddi
 .kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right}
 .big{font:700 16px/1.4 "Archivo",sans-serif}
 .view{display:flex;gap:6px}
+.sum td,.sum th{padding:10px 8px}.sum td.s{font-weight:700;color:var(--head)}.sum .dl{font-size:12px;margin-left:2px}
+.ins{padding-top:0}.ins details{border-top:2px solid var(--taupe);padding-top:10px}
+.ins summary{cursor:pointer;font-weight:700;color:var(--head);font-size:15px}
+.ins-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 24px;margin-top:8px}
+.ins h4{margin:10px 0 4px;font-size:14px;color:var(--head)}
+.ins ul{margin:0;padding:0;list-style:none;font-size:13px}.ins li{padding:4px 0;border-bottom:1px solid var(--line)}
+.ins li b{display:inline-block;min-width:5.2em;color:var(--head)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{font-size:12px;color:var(--mut);font-weight:500;text-align:left;padding:8px 6px;border-bottom:1.5px solid var(--taupe);white-space:nowrap}
 td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -53,7 +60,7 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
 .gi .rkb{position:absolute;left:0;top:0;background:var(--head);color:var(--bg);font:800 14px/1 "Archivo";padding:6px 8px}
 .gi .mv{position:absolute;right:6px;top:6px}
 .gi .n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media(max-width:600px){table{font-size:13px}td.rk{font-size:17px}.hide-s{display:none}}
+@media(max-width:600px){.sum .dl{display:block;margin:0}table{font-size:13px}td.rk{font-size:17px}.hide-s{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -71,7 +78,8 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
     <div class="grp" id="f-list"></div>
     <div class="grp" id="f-view"></div>
   </div>
-  <div class="band tiles" id="tiles"></div>
+  <div class="band ins" id="ins"></div>
+  <div class="band" id="tiles" style="padding-top:0"></div>
   <div class="band" id="tables" style="padding-top:0"><div class="empty">불러오는 중…</div></div>
   <p class="band note" style="padding-top:0">판매가: W컨셉은 화면의 정가, 무신사·29CM는 실판가 ÷ (1 − 할인율)로 역산해 천 원 단위로 반올림한 추정치(≈ 표시). 변동은 직전 회차 같은 사이트·카테고리·랭킹의 같은 상품 대비이며, NEW는 직전 회차에 없던 상품. 29CM '신상품'은 사이트 표시 그대로. 지갑·카드홀더는 저장에서 제외. 가디건/풀오버는 29CM에서 상품명으로 나눔.</p>
 </section>
@@ -89,6 +97,30 @@ const tagOf=i=>i.o?i.o:(i.d>0?Math.round(i.p/(1-i.d/100)/1000)*1000:i.p);
 const est=i=>!i.o&&i.d>0;
 const key=i=>(i.b+'|'+i.n).replace(/\s+/g,'').toLowerCase();
 const safe=u=>/^https:\/\//.test(u||'')?u:'';
+const arw=v=>v>0?'↑':'↓';
+const dl=(c,p,pp)=>{if(c==null||p==null||!p)return'';const v=pp?Math.round(c)-Math.round(p):Math.round((c/p-1)*100);return v?` <span class="dl ${v>0?'up':'dn'} num">(${arw(v)}${Math.abs(v)}${pp?'%p':'%'})</span>`:' <span class="dl note num">(–)</span>'};
+const pick=(w,s,c,l)=>w&&w.sites&&w.sites[s]?w.sites[s][c+'|'+l]||null:null;
+function insights(w,pw){
+  if(!pw)return'';let h='';
+  for(const c of CATS){let li='';
+    for(const l of LISTS)for(const s of SITES){
+      const a=pick(w,s,c,l),b=pick(pw,s,c,l);if(!a||!a.length||!b||!b.length)continue;
+      const pm=new Set(b.map(key)),P=[];
+      P.push(a[0].b===b[0].b?`1위 ${esc(a[0].b)} 유지`:`1위 ${esc(b[0].b)} → ${esc(a[0].b)}`);
+      const da=avg(a.map(i=>i.d||0)),db=avg(b.map(i=>i.d||0)),dd=Math.round(da)-Math.round(db);
+      if(Math.abs(dd)>=3)P.push(`할인 ${Math.round(da)}%(${arw(dd)}${Math.abs(dd)}%p)`);
+      const med=x=>{x=x.map(i=>i.p).filter(Boolean).sort((m,n)=>m-n);const k=x.length>>1;return x.length%2?x[k]:(x[k-1]+x[k])/2};const pa=med(a),pb=med(b),dp=Math.round((pa/pb-1)*100);
+      if(Math.abs(dp)>=10)P.push(`실판가 중앙값 ${arw(dp)}${Math.abs(dp)}%`);
+      const cnt=x=>x.reduce((m,i)=>(m[i.b]=(m[i.b]||0)+1,m),{}),ca=cnt(a),cb=cnt(b);
+      const bd=[...new Set([...Object.keys(ca),...Object.keys(cb)])].map(k=>[k,(ca[k]||0)-(cb[k]||0)]).filter(x=>Math.abs(x[1])>=3).sort((x,y)=>y[1]-x[1]);
+      [...bd.filter(x=>x[1]>0).slice(0,2),...bd.filter(x=>x[1]<0).slice(-2).reverse()].forEach(([k,v])=>P.push(`${esc(k)} ${v>0?'+':'−'}${Math.abs(v)}`));
+      P.push(`신규 ${a.filter(i=>!pm.has(key(i))).length}`);
+      li+=`<li><b>${esc(s)}${l==='신상'?' 신상':''}</b> ${P.join(' · ')}</li>`;
+    }
+    if(li)h+=`<div><h4>${c}</h4><ul>${li}</ul></div>`;
+  }
+  return h?`<details open><summary>회차 변화 요약 · ${esc(st.wk)} vs ${esc(dates[dates.indexOf(st.wk)+1])}</summary><div class="ins-g">${h}</div><p class="note">할인율 ±3%p, 실판가 중앙값 ±10%, 브랜드 상품 수 ±3개 이상(늘어난·줄어든 브랜드 각 2곳까지)만 표시. 신규는 직전 회차에 없던 상품 수.</p></details>`:'';
+}
 try{const v=localStorage.getItem('rk-view');if(v)st.view=v}catch(e){}
 
 function chips(el,label,opts,k){
@@ -111,8 +143,9 @@ async function render(){
   for(const s of sites){
     const items=(listOf(w,s)||[]).slice(0,50);const pl=listOf(pw,s);const pm=new Map((pl||[]).map(i=>[key(i),i.r]));
     const nNew=pl?items.filter(i=>!pm.has(key(i))).length:null;
-    tiles+=`<div class="tile"><h3>${esc(s)} · ${esc(st.cat)}${st.list==='신상'?' 신상':''}</h3>${items.length?`<dl class="kv"><dt>평균 판매가</dt><dd class="num big">${won(avg(items.map(tagOf)))}</dd><dt>평균 실판가</dt><dd class="num big">${won(avg(items.map(i=>i.p)))}</dd><dt>평균 할인율</dt><dd class="num">${pct(avg(items.map(i=>i.d||0)))}</dd><dt>상품 수</dt><dd class="num">${items.length}개</dd><dt>신규 진입</dt><dd class="num">${nNew==null?'비교 회차 없음':nNew+'개'}</dd></dl>`:'<p class="note">이 회차에 저장된 목록이 없어요.</p>'}</div>`;
-    if(!items.length)continue;
+    if(!items.length){tiles+=`<tr><td class="s">${esc(s)}</td><td colspan="4" class="note">이 회차에 저장된 목록이 없어요.</td></tr>`;continue}
+    const pi=pl||[],pv=f=>pi.length?avg(pi.map(f)):null;
+    tiles+=`<tr><td class="s">${esc(s)}${items.length<50?` <span class="note">${items.length}개</span>`:''}</td><td class="r num">${won(avg(items.map(tagOf)))}${dl(avg(items.map(tagOf)),pv(tagOf))}</td><td class="r num">${won(avg(items.map(i=>i.p)))}${dl(avg(items.map(i=>i.p)),pv(i=>i.p))}</td><td class="r num">${pct(avg(items.map(i=>i.d||0)))}${dl(avg(items.map(i=>i.d||0)),pv(i=>i.d||0),1)}</td><td class="r num">${nNew==null?'–':nNew+'개'}</td></tr>`;
     const mv=i=>{if(!pl)return'';const pr=pm.get(key(i));return pr==null?'<span class="tag t-new">NEW</span>':pr>i.r?`<span class="up num">▲${pr-i.r}</span>`:pr<i.r?`<span class="dn num">▼${i.r-pr}</span>`:''};
     const img=i=>safe(i.img)?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
     const nm=i=>safe(i.u)?`<a href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">${esc(i.n)}</a>`:esc(i.n);
@@ -123,7 +156,8 @@ async function render(){
       body+='<div class="scroll"><table><thead><tr><th>순위</th><th class="hide-s"></th><th>브랜드 · 상품명</th><th class="r">판매가</th><th class="r">실판가</th><th class="r">할인</th><th class="r">변동</th></tr></thead><tbody>'+items.map(i=>`<tr><td class="rk">${esc(i.r)}</td><td class="th hide-s">${img(i)}</td><td><span class="bd">${esc(i.b)}</span>${nm(i)}${i.nw?'<span class="tag t-nw">신상품</span>':''}</td><td class="r num">${est(i)?'≈':''}${won(tagOf(i))}</td><td class="r num">${won(i.p)}</td><td class="r num">${i.d?esc(i.d)+'%':'–'}</td><td class="r">${mv(i)}</td></tr>`).join('')+'</tbody></table></div>';
     }
   }
-  $('#tiles').innerHTML=tiles;$('#tables').innerHTML=body||'<div class="empty">선택한 조건의 목록이 이 회차에 없어요.</div>';
+  $('#ins').innerHTML=insights(w,pw);
+  $('#tiles').innerHTML=`<div class="scroll"><table class="sum"><thead><tr><th>${esc(st.cat)} · ${st.list==='신상'?'신상':'전체'} 랭킹</th><th class="r">평균 판매가</th><th class="r">평균 실판가</th><th class="r">평균 할인율</th><th class="r">신규 진입</th></tr></thead><tbody>${tiles}</tbody></table></div>`+(pw?'<p class="note">( )는 직전 회차 같은 목록 대비. 가격은 증감률, 할인율은 %p 차이.</p>':'');$('#tables').innerHTML=body||'<div class="empty">선택한 조건의 목록이 이 회차에 없어요.</div>';
 }
 $('#wk').onchange=e=>{st.wk=e.target.value;render()};
 fetch('data/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(d=>{dates=(Array.isArray(d)?d:[]).slice().sort().reverse();st.wk=dates[0]||'';render()});
