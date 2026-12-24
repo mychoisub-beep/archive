@@ -63,19 +63,18 @@ h2{color:var(--head);font:700 22px/1.25 "Archivo","Noto Sans KR",sans-serif;marg
 .key li{border-top:2px solid var(--taupe);padding-top:10px}.key span{display:block;color:var(--mut);font-size:13px}.key b{display:block;color:var(--head);font-size:22px;line-height:1.3}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px}
 .barc{display:flex;align-items:center;gap:8px;min-width:130px}.barc i{display:block;height:10px;background:var(--acc)}
-.pb{display:grid;grid-template-columns:7em 1fr 3em;gap:10px;align-items:center;font-size:14px;margin:8px 0}.pb div{background:var(--soft)}.pb i{display:block;height:20px;background:var(--acc)}
+
 .lk{background:none;border:0;padding:6px 0;font-weight:700;color:var(--head);text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;white-space:nowrap}
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px clamp(24px,4vw,56px)}@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
-.top .key{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
-.pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:16px}.pan>div{border:1px solid var(--line);border-radius:10px;padding:16px}
+.band{padding-left:max(4vw,16px,calc(50vw - 720px));padding-right:max(4vw,16px,calc(50vw - 720px))}
+.pan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(min-width:1480px){.pan{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.pan{grid-template-columns:minmax(0,1fr)}}.mr{border:0;background:none;color:var(--mut);font-size:14px;min-height:36px;padding:0;text-decoration:underline;text-underline-offset:4px}.pan>div{border:1px solid var(--line);border-radius:10px;padding:16px}
 .pan h3{margin:0 0 8px;color:var(--head);font-size:17px;display:flex;justify-content:space-between;align-items:baseline}
-.br{display:grid;grid-template-columns:7.4em minmax(30px,1fr) 5.6em 3.4em;gap:8px;align-items:center;width:100%;min-height:36px;padding:0;border:0;background:none;text-align:left;font-size:14px}.br:hover span:first-child{text-decoration:underline}
+.br{display:grid;grid-template-columns:6.9em minmax(30px,1fr) 5.2em 2.9em;gap:8px;align-items:center;width:100%;min-height:36px;padding:0;border:0;background:none;text-align:left;font-size:14px}.br:hover span:first-child{text-decoration:underline}
 .br div{background:var(--soft);height:10px;display:flex}.br i{display:block;height:100%}.br .num{text-align:right}
 .s0{background:light-dark(#5f7895,#9db0c6)}.s1{background:light-dark(#b9a48c,#a08b74)}.s2{background:light-dark(#6fa595,#7cc0ae)}
-.br span{white-space:nowrap}.top>div{display:flex;flex-direction:column}#pb{flex:1;display:flex;flex-direction:column;justify-content:space-between}#pb i{height:28px}
+.br span{white-space:nowrap}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--mut);margin:0 0 10px;flex-wrap:wrap}.lg i{display:inline-block;width:10px;height:10px;margin-right:5px}
 .an{margin:16px 0 0;padding:14px 16px;background:var(--soft);border-radius:10px;list-style:none;font-size:15px}.an li{display:grid;grid-template-columns:4.6em 1fr;padding:4px 0}.an b{color:var(--head)}
-#mkw{max-height:452px;overflow:auto;border-bottom:1px solid var(--line)}#mk th{position:sticky;top:0;background:var(--bg);z-index:1}#mk td{height:82px}#mk img{width:64px;height:64px;object-fit:cover;display:block;background:var(--soft)}#mk{min-width:640px}
+#mkw{max-height:452px;overflow:auto;border-bottom:1px solid var(--line)}#mk th{position:sticky;top:0;background:var(--bg);z-index:1}#mk td{height:82px}.wi{position:relative;width:80px;height:66px;overflow:hidden;background:#fff}.wi img{position:absolute;max-width:none;display:block}.wi .f{inset:0;width:100%;height:100%;object-fit:contain}#mk{min-width:640px}
 #cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:22px 16px}
 #cards .im{aspect-ratio:1}#cards select{width:100%;font-size:14px;margin-top:4px}#cards .ed select{border-color:var(--acc);border-width:2px}
 .rkl{color:var(--head);font-weight:700}
@@ -92,12 +91,12 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;f
   <p class="sub"><a href="./" style="font-weight:700;color:var(--ink);border-bottom:2px solid var(--acc)">← 주간 랭킹 아카이브</a></p>
 </header>
 <div class="band bar"><div class="grp"><span class="lbl">회차</span><select id="wk" aria-label="수집 회차"></select></div><div class="grp" id="f-site"></div></div>
-<section class="band p0 top"><ul class="key" id="key"><li><span>불러오는 중…</span></li></ul><div><h2>실판가 분포</h2><div id="pb"></div></div></section>
-<section class="band p0"><h2>유형별 판매 비중</h2><p class="lg" id="lg"></p><div class="pan" id="pan"></div><ul class="an" id="an"></ul>
-<p class="note">오른쪽 금액은 평균 실판가. 막대를 누르면 해당 상품만 보임. 유형·소재는 스타일 기준, 컬러는 색상별 상품 기준이며 여러 색이 한 상품으로 묶이면 대표 사진의 색으로 분류. 소재는 사진으로 본 겉면 기준.</p></section>
+<section class="band p0"><ul class="key" id="key"><li><span>불러오는 중…</span></li></ul></section>
+<section class="band p0"><h2>판매 분석 세부</h2><p class="lg" id="lg"></p><div class="pan" id="pan"></div><ul class="an" id="an"></ul>
+<p class="note">오른쪽 금액은 평균 실판가. 막대를 누르면 해당 상품만 보임. 유형·가격대·소재는 스타일 기준, 컬러는 색상별 상품 기준이며 여러 색이 한 상품으로 묶이면 대표 사진의 색으로 분류. 소재는 사진으로 본 겉면 기준.</p></section>
 <section class="band p0"><h2>마뗑킴 랭킹 순위</h2><div id="mkw" tabindex="0" aria-label="마뗑킴 랭킹 순위 표"><table id="mk"></table></div></section>
 <section class="band p0"><h2 id="pl">랭킹 상품</h2>
-<div class="row"><span class="grp" id="f-list"></span></div><div class="row"><span class="grp" id="f-type"></span></div><div class="row"><select id="f-m" aria-label="소재"></select><select id="f-c" aria-label="컬러"></select></div>
+<div class="row"><span class="grp" id="f-list"></span></div><div class="row"><span class="grp" id="f-type"></span></div><div class="row"><select id="f-b" aria-label="가격대"></select><select id="f-m" aria-label="소재"></select><select id="f-c" aria-label="컬러"></select></div>
 <details id="mg"><summary>유형 추가 · 이름 변경 · 합치기</summary>
 <div class="row"><input id="nt" placeholder="새 유형 이름" aria-label="새 유형 이름"><button class="btn" id="add">추가</button></div>
 <div class="row"><select id="ra" aria-label="바꿀 유형"></select><span>→</span><input id="rb" placeholder="바꿀 이름" aria-label="바꿀 이름"><button class="btn" id="ren">변경</button><span class="note">이미 있는 이름을 쓰면 두 유형이 합쳐짐</span></div></details>
@@ -112,7 +111,7 @@ const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>
 const won=n=>n==null?'–':(Math.round(n/100)*100).toLocaleString('ko-KR')+'원',man=n=>n==null?'–':(n/10000).toFixed(1)+'만 원';
 const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,med=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const safe=u=>/^https:\/\//.test(u||'')?u:'';
-const st={wk:'',site:'3사',list:'BEST',type:'전체',m:'',c:''};let D=[],base={types:[],ren:{},map:{}},ed={types:[],ren:{},map:{}};
+const st={wk:'',site:'3사',list:'BEST',type:'전체',m:'',c:'',b:'',more:0};let D=[],base={types:[],ren:{},map:{}},ed={types:[],ren:{},map:{}};
 try{const v=JSON.parse(localStorage.getItem(LS));if(v&&v.map)ed=v}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(ed))}catch(e){say('이 브라우저에 저장하지 못함. 수정 내용을 복사해 두세요.')}};
 const say=t=>{$('#msg').textContent=t};
@@ -131,19 +130,18 @@ function render(){
   $('#ra').innerHTML=T.map(t=>`<option>${esc(t)}</option>`).join('');
   const B=wal(best(st.site)),MB=wal(best('무신사')),F=wal(fresh());
   const MS=['가죽','패턴','패브릭','기타'],CS=[...new Set(D.flatMap(s=>s.r.map(i=>i.c)))].filter(c=>c!=='기타').concat('기타');
-  const opt=(id,k,all,o)=>{$(id).innerHTML=`<option value="">${all}</option>`+o.map(v=>`<option ${v===st[k]?'selected':''}>${esc(v)}</option>`).join('')};opt('#f-m','m','전체 소재',MS);opt('#f-c','c','전체 컬러',CS);
+  const opt=(id,k,all,o)=>{$(id).innerHTML=`<option value="">${all}</option>`+o.map(v=>`<option ${v===st[k]?'selected':''}>${esc(v)}</option>`).join('')};opt('#f-b','b','전체 가격대',BL);opt('#f-m','m','전체 소재',MS);opt('#f-c','c','전체 컬러',CS);
   const split=a=>a.flatMap(x=>[...new Set(x.r.map(i=>i.c))].map(c=>({s:x.s,c,r:x.r.filter(i=>i.c===c)})));
   const mat=x=>x.r[0].m,BC=split(B),FC=split(F),MC=split(MB);
   const grp=(a,ks,f)=>ks.map(k=>{const z=a.filter(x=>f(x)===k);return{k,z,n:z.length,sh:a.length?z.length/a.length*100:0,p:avg(z.map(P))}}).filter(g=>g.n).sort((x,y)=>(x.k==='기타')-(y.k==='기타')||y.n-x.n);
-  const gt=grp(B,T,x=>typ(x.s)),gm=grp(B,MS,mat),gc=grp(BC,CS,x=>x.c);
+  const gt=grp(B,T,x=>typ(x.s)),gm=grp(B,MS,mat),gc=grp(BC,CS,x=>x.c),gb=grp(B,BL,bnd).sort((a,b)=>BL.indexOf(a.k)-BL.indexOf(b.k));
   const M=B.filter(x=>x.s.b==='마뗑킴').sort((a,b)=>mn(a)-mn(b)),mb=M[0],r0=n=>Math.round(n);
   const li=(a,b,c)=>`<li><span>${a}</span><b>${b}</b><span>${c}</span></li>`;
   $('#key').innerHTML=gt.length?li('주력 유형',`${esc(gt[0].k)}, 점유율 ${r0(gt[0].sh)}%`,gt.slice(1,3).map(g=>esc(g.k)+' '+r0(g.sh)+'%').join(', ')+' 순')+li('평균 실판가',man(avg(B.map(P))),`중간값 ${man(med(B.map(P)))}, 평균 판매가 ${man(avg(B.map(O)))}`)+li('자사 랭킹 현황',mb?`${M.length}개 스타일 진입, 최고 ${mn(mb)}위`:'BEST 50 진입 없음',mb?`${esc(mb.r.find(i=>i.r===mn(mb)).s)} · ${esc(mb.s.n)}`:''):'';
   $('#lg').innerHTML=(st.site==='3사'?SITES:[st.site]).map(s=>`<span><i class="s${SITES.indexOf(s)}"></i>${s}</span>`).join('');
-  const panel=(t,u,g,k)=>{const mx=Math.max(...g.map(x=>x.n),1);return `<div><h3>${t}<span class="note" style="font-weight:400">${u}</span></h3>`+g.map(x=>{const c=SITES.map(s=>x.z.filter(y=>y.r.some(i=>i.s===s)).length),sum=c.reduce((a,b)=>a+b,0);return `<button class="br" data-d="${k}" data-v="${esc(x.k)}" title="${SITES.map((s,i)=>s+' '+c[i]).join(' · ')}"><span>${esc(x.k)}</span><div>${c.map((n,i)=>`<i class="s${i}" style="width:${x.n/mx*n/sum*100}%"></i>`).join('')}</div><span class="num">${x.n}개 · ${r0(x.sh)}%</span><span class="num note">${man(x.p).replace(' 원','')}</span></button>`}).join('')+'</div>'};
-  $('#pan').innerHTML=panel('유형',B.length+'개 스타일',gt,'type')+panel('소재',B.length+'개 스타일',gm,'m')+panel('컬러',BC.length+'개 상품',gc,'c');
-  const BD=[[0,3],[3,5],[5,7],[7,10],[10,15],[15,1e9]],lab=([a,b])=>a?b>99?a+'만 원 이상':a+'~'+b+'만 원':b+'만 원 미만',cn=BD.map(([a,b])=>B.filter(x=>P(x)>=a*1e4&&P(x)<b*1e4).length),mx=Math.max(1,...cn),pk=cn.indexOf(mx);
-  $('#pb').innerHTML=BD.map((d,i)=>`<div class="pb"><span>${lab(d)}</span><div><i style="width:${cn[i]/mx*100}%"></i></div><b class="num">${cn[i]}개</b></div>`).join('');
+  const panel=(t,u,g,k)=>{const mx=Math.max(...g.map(x=>x.n),1);return `<div><h3>${t}<span class="note" style="font-weight:400">${u}</span></h3>`+(k==='c'&&!st.more?g.slice(0,6):g).map(x=>{const c=SITES.map(s=>x.z.filter(y=>y.r.some(i=>i.s===s)).length),sum=c.reduce((a,b)=>a+b,0);return `<button class="br" data-d="${k}" data-v="${esc(x.k)}" title="${SITES.map((s,i)=>s+' '+c[i]).join(' · ')}"><span>${esc(x.k)}</span><div>${c.map((n,i)=>`<i class="s${i}" style="width:${x.n/mx*n/sum*100}%"></i>`).join('')}</div><span class="num">${x.n}개 · ${r0(x.sh)}%</span><span class="num note">${man(x.p).replace(' 원','')}</span></button>`}).join('')+(k==='c'&&g.length>6?`<button class="mr" id="mr">${st.more?'접기':(g.length-6)+'개 더보기'}</button>`:'')+'</div>'};
+  $('#pan').innerHTML=panel('유형',B.length+'개 스타일',gt,'type')+panel('가격대',B.length+'개 스타일',gb,'b')+panel('소재',B.length+'개 스타일',gm,'m')+panel('컬러',BC.length+'개 상품',gc,'c');
+  const cn=BL.map(k=>(gb.find(g=>g.k===k)||{n:0}).n),mx=Math.max(1,...cn),pk=cn.indexOf(mx);
   const an=[];if(gt.length){const big=gt.filter(g=>g.n>=5).map(g=>({k:g.k,p:med(g.z.map(P))})),lo=[...big].sort((a,b)=>a.p-b.p)[0],hi=[...big].sort((a,b)=>b.p-a.p)[0],blk=a=>{const n=a.filter(x=>x.c==='블랙').length;return a.length?r0(n/a.length*100):0};
     an.push(['유형',`${gt[0].k}에 수요 집중. ${gt.slice(1,3).map(g=>g.k).join(', ')} 합산 ${r0(gt.slice(1,3).reduce((s,g)=>s+g.n,0)/B.length*100)}%로 뒤를 이음.`]);
     an.push(['가격',`${lab(BD[pk])} 구간이 ${mx}개로 최다.`+(lo&&hi&&lo!==hi?` 실판가 중간값은 ${hi.k} ${man(hi.p)}으로 가장 높고 ${lo.k} ${man(lo.p)}으로 가장 낮음.`:'')]);
@@ -152,18 +150,20 @@ function render(){
     an.push(['마뗑킴',M.length?`${[...own].join(', ')} 유형으로 진입.`+(no.length?` ${no.map(g=>g.k+'('+r0(g.sh)+'%)').join(', ')}은 BEST 50 내 자사 스타일 없음.`:''):'선택한 사이트 BEST 50에 진입 스타일 없음.'])}
   $('#an').innerHTML=an.map(([a,b])=>`<li><b>${a}</b><span>${esc(b)}</span></li>`).join('');
   const at=(x,s)=>{const q=x.r.filter(i=>i.s===s).map(i=>i.r);return q.length?`<b>${Math.min(...q)}위</b>`:'<span class="note">–</span>'},ss=st.site==='3사'?SITES:[st.site];
-  $('#mk').innerHTML=M.length?`<thead><tr><th></th><th>상품</th>${ss.map(s=>`<th class="r">${s}</th>`).join('')}<th class="r">실판가</th><th class="r">유형 중간값 대비</th></tr></thead><tbody>`+M.map(x=>{const t=typ(x.s),m=med(B.filter(y=>typ(y.s)===t).map(P)),d=r0((P(x)/m-1)*100);return `<tr><td>${safe(x.r[0].img)?`<img src="${esc(x.r[0].img)}" alt="" referrerpolicy="no-referrer">`:''}</td><td><b>${esc(x.s.n)}</b><br><span class="note">${esc(t)}</span></td>${ss.map(s=>`<td class="r num">${at(x,s)}</td>`).join('')}<td class="r num">${won(P(x))}</td><td class="r num">${d>0?'+':''}${d}%</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td>선택한 사이트 BEST 50에 없음</td></tr></tbody>';
+  $('#mk').innerHTML=M.length?`<thead><tr><th>이미지</th><th>상품</th>${ss.map(s=>`<th class="r">${s}</th>`).join('')}<th class="r">실판가</th><th class="r">유형 중간값 대비</th></tr></thead><tbody>`+M.map(x=>{const t=typ(x.s),m=med(B.filter(y=>typ(y.s)===t).map(P)),d=r0((P(x)/m-1)*100);return `<tr><td>${wi(x.r[0])}</td><td><b>${esc(x.s.n)}</b><br><span class="note">${esc(t)}</span></td>${ss.map(s=>`<td class="r num">${at(x,s)}</td>`).join('')}<td class="r num">${won(P(x))}</td><td class="r num">${d>0?'+':''}${d}%</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td>선택한 사이트 BEST 50에 없음</td></tr></tbody>';
   cards(T);
 }
+const BD=[[0,3],[3,5],[5,7],[7,10],[10,15],[15,1e9]],lab=([a,b])=>a?b>99?a+'만 원 이상':a+'~'+b+'만 원':b+'만 원 미만',BL=BD.map(lab),bnd=x=>BL[BD.findIndex(([a,b])=>P(x)>=a*1e4&&P(x)<b*1e4)];
+const wi=q=>{if(!safe(q.img))return'';const a=`alt="" referrerpolicy="no-referrer" src="${esc(q.img)}"`;if(!Array.isArray(q.b))return `<div class="wi"><img class="f" ${a}></div>`;const [x,y,w,h,r]=q.b.map(Number);let W=74/w,H=W/r;if(h*H>62){H=62/h;W=H*r}return `<div class="wi"><img ${a} style="width:${W.toFixed(1)}px;height:${H.toFixed(1)}px;left:${(40-(x+w/2)*W).toFixed(1)}px;top:${(33-(y+h/2)*H).toFixed(1)}px"></div>`};
 const mn=x=>Math.min(...x.r.map(i=>i.r));
 const rk=r=>[...new Set(r.map(i=>i.s))].map(s=>`${s} ${Math.min(...r.filter(i=>i.s===s).map(i=>i.r))}위`).join('<br>');
 function cards(T){
-  const z=(st.list==='BEST'?best(st.site):fresh()).filter(x=>st.type==='전체'?typ(x.s)!==EX:typ(x.s)===st.type).filter(x=>!st.m||x.r[0].m===st.m).map(x=>st.c?{s:x.s,r:x.r.filter(i=>i.c===st.c)}:x).filter(x=>x.r.length).sort((a,b)=>Math.min(...a.r.map(i=>i.r))-Math.min(...b.r.map(i=>i.r)));
+  const z=(st.list==='BEST'?best(st.site):fresh()).filter(x=>st.type==='전체'?typ(x.s)!==EX:typ(x.s)===st.type).filter(x=>!st.b||bnd(x)===st.b).filter(x=>!st.m||x.r[0].m===st.m).map(x=>st.c?{s:x.s,r:x.r.filter(i=>i.c===st.c)}:x).filter(x=>x.r.length).sort((a,b)=>Math.min(...a.r.map(i=>i.r))-Math.min(...b.r.map(i=>i.r)));
   $('#cards').innerHTML=z.map(x=>{const u=safe((x.r.find(i=>i.u)||{}).u),t=typ(x.s),p=P(x),o=O(x);return `<div class="gi ${has(ed.map,x.s.k)?'ed':''}"><div class="im">${safe(x.r[0].img)?`<img src="${esc(x.r[0].img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</div><span class="rkl">${rk(x.r).replace(/<br>/g,' · ')}</span><span class="bd">${esc(x.s.b)}</span><span class="n">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(x.s.n)}</a>`:esc(x.s.n)}</span><span class="num"><b>${won(p)}</b> <span class="note">판매가 ${won(o)}</span></span><span class="note">${esc(x.r[0].m)} · ${esc([...new Set(x.r.map(i=>i.c))].join(', '))}</span><select data-k="${esc(x.s.k)}" aria-label="${esc(x.s.n)} 유형">${T.map(q=>`<option ${q===t?'selected':''}>${esc(q)}</option>`).join('')}</select></div>`}).join('')||'<div class="empty">해당하는 상품이 없음</div>';
 }
 $('#cards').onchange=e=>{const k=e.target.dataset.k;if(!k)return;ed.map[k]=e.target.value;save();const y=scrollY;render();scrollTo(0,y);const n=[...document.querySelectorAll('#cards select')].find(s=>s.dataset.k===k);if(n)n.focus({preventScroll:true});say('수정 저장됨 (이 브라우저)')};
-$('#pan').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;st.type='전체';st.m='';st.c='';st.list='BEST';st[b.dataset.d]=b.dataset.v;render();$('#pl').scrollIntoView({block:'start'})};
-$('#f-m').onchange=e=>{st.m=e.target.value;render()};$('#f-c').onchange=e=>{st.c=e.target.value;render()};
+$('#pan').onclick=e=>{if(e.target.id==='mr'){st.more=!st.more;return render()}const b=e.target.closest('[data-d]');if(!b)return;st.type='전체';st.m='';st.c='';st.b='';st.list='BEST';st[b.dataset.d]=b.dataset.v;render();$('#pl').scrollIntoView({block:'start'})};
+$('#f-b').onchange=e=>{st.b=e.target.value;render()};$('#f-m').onchange=e=>{st.m=e.target.value;render()};$('#f-c').onchange=e=>{st.c=e.target.value;render()};
 $('#add').onclick=()=>{const v=$('#nt').value.trim();if(!v)return say('유형 이름을 입력하세요.');if(v===EX||has(base.ren,v)||types().includes(v))return say('이미 있는 유형');delete ed.ren[v];ed.types.push(v);save();$('#nt').value='';render();say(v+' 추가됨')};
 $('#ren').onclick=()=>{const a=$('#ra').value,b=$('#rb').value.trim();if(!b||a===b||b===EX||has(base.ren,b))return say('다른 이름을 입력하세요.');
   D.forEach(s=>{if(typ(s)===a)ed.map[s.k]=b});for(const k in ed.map)if(ed.map[k]===a)ed.map[k]=b;ed.types=[...new Set(ed.types.map(t=>t===a?b:t))];if(!ed.types.includes(b)&&b!==EX)ed.types.push(b);delete ed.ren[b];ed.ren[a]=b;if(st.type===a)st.type=b;save();$('#rb').value='';render();say(a+' → '+b+' 변경됨')};
