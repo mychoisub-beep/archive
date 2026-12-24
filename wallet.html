@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com">
 <meta name="robots" content="noindex,nofollow">
 <title>지갑 판매 트렌드 분석</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,7 +67,7 @@ h2{color:var(--head);font:700 22px/1.25 "Archivo","Noto Sans KR",sans-serif;marg
 
 .lk{background:none;border:0;padding:6px 0;font-weight:700;color:var(--head);text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;white-space:nowrap}
 .band{padding-left:max(4vw,16px,calc(50vw - 720px));padding-right:max(4vw,16px,calc(50vw - 720px))}
-.pan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(min-width:1480px){.pan{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.pan{grid-template-columns:minmax(0,1fr)}}.mr{border:0;background:none;color:var(--mut);font-size:14px;min-height:36px;padding:0;text-decoration:underline;text-underline-offset:4px}.pan>div{border:1px solid var(--line);border-radius:10px;padding:16px}
+.pan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(min-width:1480px){.pan{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.pan{grid-template-columns:minmax(0,1fr)}}#kp{background:var(--soft);border-radius:10px;padding:16px;margin:10px 0;font-size:15px}#kp[hidden]{display:none}#kp ol{margin:8px 0;padding-left:20px}#kp li{margin:4px 0}#kp a{text-decoration:underline;font-weight:700}#kp input{max-width:320px;width:100%}#sv{background:var(--head);color:var(--bg);border-color:var(--head);padding:8px 22px;font-weight:700}#sv:disabled{opacity:.45;cursor:default}.mr{border:0;background:none;color:var(--mut);font-size:14px;min-height:36px;padding:0;text-decoration:underline;text-underline-offset:4px}.pan>div{border:1px solid var(--line);border-radius:10px;padding:16px}
 .pan h3{margin:0 0 8px;color:var(--head);font-size:17px;display:flex;justify-content:space-between;align-items:baseline}
 .br{display:grid;grid-template-columns:6.9em minmax(30px,1fr) 5.2em 2.9em;gap:8px;align-items:center;width:100%;min-height:36px;padding:0;border:0;background:none;text-align:left;font-size:14px}.br:hover span:first-child{text-decoration:underline}
 .br div{background:var(--soft);height:10px;display:flex}.br i{display:block;height:100%}.br .num{text-align:right}
@@ -100,8 +101,11 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;f
 <details id="mg"><summary>유형 추가 · 이름 변경 · 합치기</summary>
 <div class="row"><input id="nt" placeholder="새 유형 이름" aria-label="새 유형 이름"><button class="btn" id="add">추가</button></div>
 <div class="row"><select id="ra" aria-label="바꿀 유형"></select><span>→</span><input id="rb" placeholder="바꿀 이름" aria-label="바꿀 이름"><button class="btn" id="ren">변경</button><span class="note">이미 있는 이름을 쓰면 두 유형이 합쳐짐</span></div></details>
-<div class="row"><button class="btn" id="cp">수정 내용 복사</button><button class="btn" id="rs">내 수정 모두 취소</button><span class="note" id="msg" role="status"></span></div>
-<textarea id="tx" hidden readonly aria-label="수정 내용" style="width:100%;height:120px"></textarea>
+<div class="row"><button class="btn" id="sv">저장</button><b id="ss"></b><span class="note" id="msg" role="status"></span></div>
+<form id="kp" hidden><b>처음 한 번만: 저장 키 넣기</b>
+<ol><li><a href="https://github.com/settings/personal-access-tokens/new?name=wallet-save&amp;description=wallet+type+save&amp;target_name=mychoisub-beep&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener noreferrer">GitHub 키 만들기 화면 열기</a> (mychoisub-beep 계정으로 로그인)</li><li><b>Repository access</b>에서 <b>Only select repositories</b>를 고르고 <b>archive</b>만 선택</li><li><b>Permissions</b>에서 <b>Contents</b>가 <b>Read and write</b>인지 확인하고, 아니면 추가</li><li>맨 아래 <b>Generate token</b>을 누르고 나온 키를 복사해 아래에 붙여 넣기</li></ol>
+<div class="row"><input id="ky" type="password" autocomplete="off" aria-label="저장 키" placeholder="github_pat_..."><button class="btn">키 넣고 저장</button><button class="btn" type="button" id="kx">닫기</button></div>
+<span class="note">키는 이 컴퓨터의 브라우저에만 보관됨. 다른 사람이나 채팅에 보내지 말 것. 보기만 할 때는 필요 없음.</span></form>
 <div id="cw" tabindex="0" aria-label="랭킹 상품 목록"><div class="grid" id="cards"></div></div></section>
 <p class="band note p0">실판가는 화면에 보이는 할인가. 판매가는 W컨셉은 화면의 정가, 무신사·29CM는 실판가 ÷ (1 − 할인율)로 역산해 천 원 단위로 반올림한 추정치. 한 스타일이 여러 번 오르면 가격을 평균 내어 1번만 계산. 사이트가 판매 수량을 공개하지 않아 순위와 스타일 수로 판단. 월렛백·파우치와 체인 지갑은 제외.</p>
 <script>
@@ -113,11 +117,15 @@ const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,med=a=>{if(!a.length)
 const safe=u=>/^https:\/\//.test(u||'')?u:'';
 const st={wk:'',site:'3사',list:'BEST',type:'전체',m:'',c:'',b:'',more:0};let D=[],base={types:[],ren:{},map:{}},ed={types:[],ren:{},map:{}};
 try{const v=JSON.parse(localStorage.getItem(LS));if(v&&v.map)ed=v}catch(e){}
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(ed))}catch(e){say('이 브라우저에 저장하지 못함. 수정 내용을 복사해 두세요.')}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(ed))}catch(e){say('이 브라우저에 임시 보관하지 못함. 닫기 전에 저장하세요.')}};
 const say=t=>{$('#msg').textContent=t};
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const res=(t,r)=>{for(let i=0;i<9&&has(r,t);i++)t=r[t];return t};
 const typ=s=>has(ed.map,s.k)?res(ed.map[s.k],base.ren):res(has(base.map,s.k)?base.map[s.k]:res(s.t,base.ren),ed.ren);
+const bt=s=>res(has(base.map,s.k)?base.map[s.k]:s.t,base.ren);
+const prune=()=>{for(const s of D)if(has(ed.map,s.k)&&res(res(ed.map[s.k],base.ren),ed.ren)===bt(s)&&!has(ed.ren,bt(s)))delete ed.map[s.k];for(const a in ed.ren)if(!base.types.includes(a)&&!D.some(s=>bt(s)===a))delete ed.ren[a];ed.types=ed.types.filter(t=>!base.types.includes(res(t,base.ren)))};
+const pend=()=>{const n=D.filter(s=>typ(s)!==bt(s)).length;return n||(ed.types.length||Object.keys(ed.ren).length||Object.keys(ed.map).length?1:0)};
+let busy=0;const stat=()=>{const n=pend();$('#ss').textContent=busy?'저장 중…':n?'저장 안 됨 '+n+'개':'저장됨';$('#ss').className=n?'up':'note';$('#sv').disabled=!!busy||!n};
 const types=()=>[...new Set([...base.types.map(t=>res(t,ed.ren)),...ed.types.map(t=>res(t,base.ren)),...D.map(typ)])].filter(t=>t!==EX);
 const best=(site)=>D.map(s=>({s,r:s.r.filter(x=>x.l==='전체'&&(site==='3사'||x.s===site))})).filter(x=>x.r.length);
 const fresh=()=>D.map(s=>({s,r:s.r.filter(x=>x.l==='신상')})).filter(x=>x.r.length);
@@ -151,7 +159,7 @@ function render(){
   $('#an').innerHTML=an.map(([a,b])=>`<li><b>${a}</b><span>${esc(b)}</span></li>`).join('');
   const at=(x,s)=>{const q=x.r.filter(i=>i.s===s).map(i=>i.r);return q.length?`<b>${Math.min(...q)}위</b>`:'<span class="note">–</span>'},ss=st.site==='3사'?SITES:[st.site];
   $('#mk').innerHTML=M.length?`<thead><tr><th>이미지</th><th>상품</th>${ss.map(s=>`<th class="r">${s}</th>`).join('')}<th class="r">실판가</th><th class="r">유형 중간값 대비</th></tr></thead><tbody>`+M.map(x=>{const t=typ(x.s),m=med(B.filter(y=>typ(y.s)===t).map(P)),d=r0((P(x)/m-1)*100);return `<tr><td>${wi(x.r[0])}</td><td><b>${esc(x.s.n)}</b><br><span class="note">${esc(t)}</span></td>${ss.map(s=>`<td class="r num">${at(x,s)}</td>`).join('')}<td class="r num">${won(P(x))}</td><td class="r num">${d>0?'+':''}${d}%</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td>선택한 사이트 BEST 50에 없음</td></tr></tbody>';
-  cards(T);
+  cards(T);stat();
 }
 const BD=[[0,3],[3,5],[5,7],[7,10],[10,15],[15,1e9]],lab=([a,b])=>a?b>99?a+'만 원 이상':a+'~'+b+'만 원':b+'만 원 미만',BL=BD.map(lab),bnd=x=>BL[BD.findIndex(([a,b])=>P(x)>=a*1e4&&P(x)<b*1e4)];
 const wi=q=>{if(!safe(q.img))return'';const a=`alt="" referrerpolicy="no-referrer" src="${esc(q.img)}"`;if(!Array.isArray(q.b))return `<div class="wi"><img class="f" ${a}></div>`;const [x,y,w,h,r]=q.b.map(Number);let W=74/w,H=W/r;if(h*H>62){H=62/h;W=H*r}return `<div class="wi"><img ${a} style="width:${W.toFixed(1)}px;height:${H.toFixed(1)}px;left:${(40-(x+w/2)*W).toFixed(1)}px;top:${(33-(y+h/2)*H).toFixed(1)}px"></div>`};
@@ -163,18 +171,27 @@ function cards(T){
 }
 const fit=()=>{const w=$('#cw'),c=[...document.querySelectorAll('#cards .gi')],t=[...new Set(c.map(e=>e.offsetTop))];w.style.maxHeight=t.length>3?(t[3]-10)+'px':'none'};
 addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);
-$('#cards').onchange=e=>{const k=e.target.dataset.k;if(!k)return;ed.map[k]=e.target.value;save();const y=scrollY,q=$('#cw').scrollTop;render();scrollTo(0,y);$('#cw').scrollTop=q;const n=[...document.querySelectorAll('#cards select')].find(s=>s.dataset.k===k);if(n)n.focus({preventScroll:true});say('수정 저장됨 (이 브라우저)')};
+$('#cards').onchange=e=>{const k=e.target.dataset.k;if(!k)return;ed.map[k]=e.target.value;prune();save();const y=scrollY,q=$('#cw').scrollTop;render();scrollTo(0,y);$('#cw').scrollTop=q;const n=[...document.querySelectorAll('#cards select')].find(s=>s.dataset.k===k);if(n)n.focus({preventScroll:true});say('')};
 $('#pan').onclick=e=>{if(e.target.id==='mr'){st.more=!st.more;return render()}const b=e.target.closest('[data-d]');if(!b)return;st.type='전체';st.m='';st.c='';st.b='';st.list='BEST';st[b.dataset.d]=b.dataset.v;render();$('#pl').scrollIntoView({block:'start'})};
 $('#f-b').onchange=e=>{st.b=e.target.value;render()};$('#f-m').onchange=e=>{st.m=e.target.value;render()};$('#f-c').onchange=e=>{st.c=e.target.value;render()};
 $('#add').onclick=()=>{const v=$('#nt').value.trim();if(!v)return say('유형 이름을 입력하세요.');if(v===EX||has(base.ren,v)||types().includes(v))return say('이미 있는 유형');delete ed.ren[v];ed.types.push(v);save();$('#nt').value='';render();say(v+' 추가됨')};
 $('#ren').onclick=()=>{const a=$('#ra').value,b=$('#rb').value.trim();if(!b||a===b||b===EX||has(base.ren,b))return say('다른 이름을 입력하세요.');
   D.forEach(s=>{if(typ(s)===a)ed.map[s.k]=b});for(const k in ed.map)if(ed.map[k]===a)ed.map[k]=b;ed.types=[...new Set(ed.types.map(t=>t===a?b:t))];if(!ed.types.includes(b)&&b!==EX)ed.types.push(b);delete ed.ren[b];ed.ren[a]=b;if(st.type===a)st.type=b;save();$('#rb').value='';render();say(a+' → '+b+' 변경됨')};
-let arm=0;$('#rs').onclick=()=>{if(Date.now()-arm>4000){arm=Date.now();return say('한 번 더 누르면 이 브라우저의 수정이 모두 취소됨')}arm=0;ed={types:[],ren:{},map:{}};save();render();say('처음 분류로 되돌림')};
-$('#cp').onclick=async()=>{const n=Object.keys(ed.map).length;if(!n&&!ed.types.length&&!Object.keys(ed.ren).length)return say('수정한 내용이 없음');const t='지갑 유형 수정 '+st.wk+'\n'+JSON.stringify(ed);try{await navigator.clipboard.writeText(t);say('복사됨. Claude 대화에 붙여 넣으면 사이트에 반영됨')}catch(e){$('#tx').hidden=false;$('#tx').value=t;$('#tx').select();say('아래 내용을 직접 복사하세요.')}};
+const API='https://api.github.com/repos/mychoisub-beep/archive/contents/data/wallet/types.json',KEY='wl-key';
+const key=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+const hd=k=>({Authorization:'Bearer '+k,Accept:'application/vnd.github+json'});
+const dec=b=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)))),enc=t=>{let o='';for(const c of new TextEncoder().encode(t))o+=String.fromCharCode(c);return btoa(o)};
+const pull=async k=>{const q=await fetch(API+'?ref=main',{headers:hd(k),cache:'no-store'});if(!q.ok)throw q.status;const j=await q.json();return{sha:j.sha,v:dec(j.content)}};
+const merge=v=>{const o={types:[...v.types],ren:{...v.ren},map:{...v.map}};for(const a in ed.ren){const b=ed.ren[a];o.types=o.types.map(t=>t===a?b:t);for(const k in o.map)if(o.map[k]===a)o.map[k]=b;for(const k in o.ren)if(o.ren[k]===a)o.ren[k]=b;delete o.ren[b];o.ren[a]=b}for(const t of ed.types)delete o.ren[t];o.types=[...new Set([...o.types,...ed.types])];Object.assign(o.map,ed.map);return o};
+async function push(k){busy=1;stat();say('');try{let done;for(let i=0;i<2&&!done;i++){const {sha,v}=await pull(k),o=merge(v),q=await fetch(API,{method:'PUT',headers:hd(k),body:JSON.stringify({message:'지갑 유형 수정 저장',branch:'main',sha,content:enc(JSON.stringify(o,null,1))})});if(q.ok)done=o;else if(q.status!==409||i)throw q.status}
+  base=done;ed={types:[],ren:{},map:{}};save();try{localStorage.setItem(KEY,k)}catch(e){}$('#ky').value='';$('#kp').hidden=true;busy=0;render();say('다른 컴퓨터에는 1~2분 뒤 보임')}
+ catch(e){busy=0;stat();if([401,403,404].includes(e)){try{localStorage.removeItem(KEY)}catch(x){}$('#kp').hidden=false;say(e===401?'키가 틀리거나 만료됨. 새 키를 넣어 주세요.':'키에 archive 저장 권한이 없음. 2번과 3번을 확인해 주세요.')}else say('저장하지 못함. 수정 내용은 이 컴퓨터에 남아 있으니 잠시 뒤 다시 눌러 주세요.')}}
+$('#sv').onclick=()=>{const k=key();if(k)return push(k);$('#kp').hidden=false;$('#ky').focus()};
+$('#kp').onsubmit=e=>{e.preventDefault();const k=$('#ky').value.trim();if(k&&!busy)push(k)};$('#kx').onclick=()=>{$('#kp').hidden=true};
 const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});
-async function load(d){st.wk=d;D=(await get('data/wallet/'+d+'.json')).styles;render()}
+async function load(d){st.wk=d;D=(await get('data/wallet/'+d+'.json')).styles;prune();save();render()}
 $('#wk').onchange=e=>load(e.target.value);
-(async()=>{try{base=await get('data/wallet/types.json');const ds=(await get('data/wallet/index.json')).sort().reverse();$('#wk').innerHTML=ds.map(d=>`<option>${esc(d)}</option>`).join('');await load(ds[0])}catch(e){$('#key').innerHTML='<li><b>자료를 불러오지 못함</b><span>새로고침해 주세요.</span></li>'}})();
+(async()=>{try{base=await get('data/wallet/types.json');if(key())try{base=(await pull(key())).v}catch(e){}const ds=(await get('data/wallet/index.json')).sort().reverse();$('#wk').innerHTML=ds.map(d=>`<option>${esc(d)}</option>`).join('');await load(ds[0])}catch(e){$('#key').innerHTML='<li><b>자료를 불러오지 못함</b><span>새로고침해 주세요.</span></li>'}})();
 }
 </script>
 </body>
