@@ -1,6 +1,6 @@
 {
  "types": [
-  "카드지갑",
+  "카드홀더",
   "플랩 미니",
   "지퍼·코인",
   "반지갑/장지갑",
@@ -11,7 +11,8 @@
   "반지갑": "반지갑/장지갑",
   "장지갑": "반지갑/장지갑",
   "아코디언": "반지갑/장지갑",
-  "3단": "반지갑/장지갑"
+  "3단": "반지갑/장지갑",
+  "카드지갑": "카드홀더"
  },
  "map": {
   "루에브르|lettre card wallet fa3ar249": "플랩 미니",
@@ -20,7 +21,7 @@
   "꼬떼드무아|ecrin card wallet": "플랩 미니",
   "아떼 바네사브루노|레더 명함지갑": "플랩 미니",
   "마뗑킴|puff quilt wallet in": "반지갑/장지갑",
-  "마뗑킴|matin arch ring flap wallet in": "카드지갑",
+  "마뗑킴|matin arch ring flap wallet in": "카드홀더",
   "마틴콕스|auris card wallet": "플랩 미니",
   "씨디엘|diere card wallet tarta timoro": "지퍼·코인",
   "루오르|timepiecer card wallet": "플랩 미니",
@@ -33,7 +34,7 @@
   "루에브르|billet card wallet fa6ar658": "플랩 미니",
   "질스튜어트 맨 액세서리|로고장식 소가죽 명함지갑 juwa75501bk": "플랩 미니",
   "더뮤지엄비지터|cosmic studs flap card wallet": "플랩 미니",
-  "무부우즈|roll wallet": "카드지갑",
+  "무부우즈|roll wallet": "카드홀더",
   "이프소마그넷|rose card wallet": "플랩 미니",
   "아떼 바네사브루노|보딸라또 카드지갑": "플랩 미니",
   "네로우가피|mm card wallet": "플랩 미니",
