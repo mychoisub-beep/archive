@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>지갑 유형 분석</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#2b2b2b,#ececec);--head:light-dark(#5b5b5b,#cfcfcf);--mut:light-dark(#8a8580,#a39d96);--line:light-dark(#e7e1d9,#34302b);--taupe:light-dark(#b0a395,#7d7266);--soft:light-dark(#f6f3ef,#1c1a18);--acc:light-dark(#6f86a0,#9db0c6);--up:light-dark(#4f8f7f,#7cc0ae);--dn:light-dark(#9a8f84,#b3a99f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Archivo",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.num{font-family:"Archivo",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+header{border-top:2px solid var(--taupe)}
+h1{color:var(--head);font:700 clamp(30px,4.5vw,46px)/1.05 "Archivo","Noto Sans KR",sans-serif;margin:0}
+.sub{color:var(--mut);font-size:14px;margin:6px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-top:0;padding-bottom:12px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lbl{font-size:13px;color:var(--mut);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--head);color:var(--bg);border-color:var(--head)}
+select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:40px;font-size:16px}
+.note{color:var(--mut);font-size:13px}
+.empty{padding:48px 16px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;padding-top:0}
+.tile{border-top:2px solid var(--taupe);padding:12px 2px 4px}
+.tile h3{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--head)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right}
+.big{font:700 16px/1.4 "Archivo",sans-serif}
+.view{display:flex;gap:6px}
+.sum td,.sum th{padding:10px 8px}.sum td.s{font-weight:700;color:var(--head)}.sum .dl{font-size:12px;margin-left:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;color:var(--mut);font-weight:500;text-align:left;padding:8px 6px;border-bottom:1.5px solid var(--taupe);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right}
+td.rk{color:var(--head);font:700 20px/1 "Archivo",sans-serif;width:2.6em}
+td.th{width:64px}td.th img{width:56px;height:56px;object-fit:cover;display:block;background:var(--soft)}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.bd{font-weight:700;display:block;font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:4px;vertical-align:1px}
+.t-new{background:var(--acc);color:#fff}.t-nw{border:1px solid var(--acc);color:var(--acc)}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.site-h{color:var(--head);font:700 22px/1.2 "Archivo","Noto Sans KR",sans-serif;margin:28px 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px}
+.gi{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.gi .im{position:relative;aspect-ratio:4/5;background:var(--soft)}
+.gi .im img{width:100%;height:100%;object-fit:cover;display:block}
+.gi .rkb{position:absolute;left:0;top:0;background:var(--head);color:var(--bg);font:800 14px/1 "Archivo";padding:6px 8px}
+.gi .mv{position:absolute;right:6px;top:6px}
+.gi .n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:600px){.sum .dl{display:block;margin:0}table{font-size:13px}td.rk{font-size:17px}.hide-s{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+h2{color:var(--head);font:700 22px/1.25 "Archivo","Noto Sans KR",sans-serif;margin:0 0 10px}
+.p0{padding-top:0}
+.key{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px 28px}
+.key li{border-top:2px solid var(--taupe);padding-top:10px}.key span{display:block;color:var(--mut);font-size:13px}.key b{display:block;color:var(--head);font-size:22px;line-height:1.3}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px}
+.barc{display:flex;align-items:center;gap:8px;min-width:130px}.barc i{display:block;height:10px;background:var(--acc)}
+.pb{display:grid;grid-template-columns:7em 1fr 3em;gap:10px;align-items:center;font-size:14px;margin:8px 0}.pb div{background:var(--soft)}.pb i{display:block;height:20px;background:var(--acc)}
+.lk{background:none;border:0;padding:6px 0;font-weight:700;color:var(--head);text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;white-space:nowrap}
+#cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:22px 16px}
+#cards .im{aspect-ratio:1}#cards select{width:100%;font-size:14px;margin-top:4px}#cards .ed select{border-color:var(--acc);border-width:2px}
+.rkl{color:var(--head);font-weight:700}
+.btn{border:1px solid var(--taupe);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:40px;font-size:15px}
+input{font:inherit;color:inherit;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:40px;font-size:16px;max-width:170px}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:700;color:var(--head);min-height:32px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>지갑 유형 분석</h1>
+  <p class="sub">무신사 · 29CM · W컨셉 여성 주간 BEST 50, 무신사 신상 랭킹 50 · 색상만 다른 상품은 1개 스타일로 계산</p>
+  <p class="sub"><a href="./" style="font-weight:700;color:var(--ink);border-bottom:2px solid var(--acc)">← 주간 랭킹 아카이브</a></p>
+</header>
+<div class="band bar"><div class="grp"><span class="lbl">회차</span><select id="wk" aria-label="수집 회차"></select></div><div class="grp" id="f-site"></div></div>
+<section class="band p0"><ul class="key" id="key"><li><span>불러오는 중…</span></li></ul></section>
+<section class="band p0"><h2>유형별 판매 BEST와 가격</h2><div class="scroll"><table class="sum" id="tt"></table></div>
+<p class="note">비중은 선택한 사이트의 BEST 스타일 기준. 신상 비중 차이는 무신사 신상 랭킹 비중에서 무신사 BEST 비중을 뺀 값. 유형 이름을 누르면 아래 상품이 걸러짐.</p></section>
+<section class="band p0 two"><div><h2>실판가 분포</h2><div id="pb"></div></div><div><h2>마뗑킴 위치</h2><div class="scroll"><table id="mk"></table></div></div></section>
+<section class="band p0"><h2>상품과 유형 수정</h2>
+<div class="row"><span class="grp" id="f-list"></span></div><div class="row"><span class="grp" id="f-type"></span></div>
+<details id="mg"><summary>유형 추가 · 이름 변경 · 합치기</summary>
+<div class="row"><input id="nt" placeholder="새 유형 이름" aria-label="새 유형 이름"><button class="btn" id="add">추가</button></div>
+<div class="row"><select id="ra" aria-label="바꿀 유형"></select><span>→</span><input id="rb" placeholder="바꿀 이름" aria-label="바꿀 이름"><button class="btn" id="ren">변경</button><span class="note">이미 있는 이름을 쓰면 두 유형이 합쳐짐</span></div></details>
+<div class="row"><button class="btn" id="cp">수정 내용 복사</button><button class="btn" id="rs">내 수정 모두 취소</button><span class="note" id="msg" role="status"></span></div>
+<textarea id="tx" hidden readonly aria-label="수정 내용" style="width:100%;height:120px"></textarea>
+<div class="grid" id="cards"></div></section>
+<p class="band note p0">실판가는 화면에 보이는 할인가. 판매가는 W컨셉은 화면의 정가, 무신사·29CM는 실판가 ÷ (1 − 할인율)로 역산해 천 원 단위로 반올림한 추정치. 한 스타일이 여러 번 오르면 가격을 평균 내어 1번만 계산. 사이트가 판매 수량을 공개하지 않아 순위와 스타일 수로 판단. '지갑 외'로 분류한 상품은 집계에서 제외.</p>
+<script>
+{
+const SITES=['무신사','29CM','W컨셉'],EX='지갑 외',LS='wl-edit-v1';
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>n==null?'–':(Math.round(n/100)*100).toLocaleString('ko-KR')+'원',man=n=>n==null?'–':(n/10000).toFixed(1)+'만 원';
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,med=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const safe=u=>/^https:\/\//.test(u||'')?u:'';
+const st={wk:'',site:'3사',list:'BEST',type:'전체'};let D=[],base={types:[],ren:{},map:{}},ed={types:[],ren:{},map:{}};
+try{const v=JSON.parse(localStorage.getItem(LS));if(v&&v.map)ed=v}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(ed))}catch(e){say('이 브라우저에 저장하지 못함. 수정 내용을 복사해 두세요.')}};
+const say=t=>{$('#msg').textContent=t};
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const res=(t,r)=>{for(let i=0;i<9&&has(r,t);i++)t=r[t];return t};
+const typ=s=>has(ed.map,s.k)?ed.map[s.k]:res(has(base.map,s.k)?base.map[s.k]:res(s.t,base.ren),ed.ren);
+const types=()=>[...new Set([...base.types.map(t=>res(t,ed.ren)),...ed.types,...D.map(typ)])].filter(t=>t!==EX);
+const best=(site)=>D.map(s=>({s,r:s.r.filter(x=>x.l==='전체'&&(site==='3사'||x.s===site))})).filter(x=>x.r.length);
+const fresh=()=>D.map(s=>({s,r:s.r.filter(x=>x.l==='신상')})).filter(x=>x.r.length);
+const wal=a=>a.filter(x=>typ(x.s)!==EX),P=x=>avg(x.r.map(i=>i.p)),O=x=>avg(x.r.map(i=>i.o));
+const share=(a,t)=>a.length?a.filter(x=>typ(x.s)===t).length/a.length*100:0;
+function chips(id,label,opts,k){const e=$(id);e.innerHTML=(label?`<span class="lbl">${label}</span>`:'')+opts.map(o=>`<button class="chip" aria-pressed="${st[k]===o}" data-v="${esc(o)}">${esc(o)}</button>`).join('');e.onclick=v=>{const b=v.target.closest('button');if(b){st[k]=b.dataset.v;render()}}}
+function render(){
+  const T=types();if(st.type!=='전체'&&st.type!==EX&&!T.includes(st.type))st.type='전체';
+  chips('#f-site','사이트',['3사',...SITES],'site');chips('#f-list','',['BEST','무신사 신상'],'list');chips('#f-type','',['전체',...T,EX],'type');
+  $('#ra').innerHTML=T.map(t=>`<option>${esc(t)}</option>`).join('');
+  const B=wal(best(st.site)),MB=wal(best('무신사')),F=wal(fresh());
+  const rows=T.map(t=>{const z=B.filter(x=>typ(x.s)===t),f=F.filter(x=>typ(x.s)===t).length;return{t,z,f,sh:share(B,t),df:share(F,t)-share(MB,t)}}).sort((a,b)=>b.z.length-a.z.length||b.f-a.f);
+  const top=rows[0],near=rows.filter(r=>r.f>=5).sort((a,b)=>b.df-a.df)[0],up=near&&near.df>=10?near:null,mp=med(B.map(P));
+  $('#key').innerHTML=top?`<li><span>가장 많은 유형</span><b>${esc(top.t)} ${Math.round(top.sh)}%</b><span>다음은 ${rows.slice(1,3).map(r=>esc(r.t)+' '+Math.round(r.sh)+'%').join(', ')}</span></li><li><span>평균 실판가</span><b>${man(avg(B.map(P)))}</b><span>중간값 ${man(mp)}, 평균 판매가 ${man(avg(B.map(O)))}</span></li><li><span>신상에서 뜨는 유형 (무신사)</span><b>${up?esc(up.t)+' +'+Math.round(up.df)+'%p':'뚜렷한 유형 없음'}</b><span>${!up&&near&&near.df>0?'가장 큰 차이는 '+esc(near.t)+' +'+Math.round(near.df)+'%p. ':''}신상 5개 이상, BEST보다 비중이 10%p 이상 높을 때 표시</span></li>`:'';
+  $('#tt').innerHTML='<thead><tr><th>유형</th>'+(st.site==='3사'?SITES.map(s=>`<th class="r">${s}</th>`).join(''):'')+'<th class="r">스타일</th><th>비중</th><th class="r">평균 판매가</th><th class="r">평균 실판가</th><th class="r">실판가 중간값</th><th class="r">평균 할인율</th><th class="r">무신사 신상</th><th class="r">신상 비중 차이</th></tr></thead><tbody>'+rows.filter(r=>r.z.length||r.f).map(r=>`<tr><td><button class="lk" data-t="${esc(r.t)}">${esc(r.t)}</button></td>`+(st.site==='3사'?SITES.map(s=>`<td class="r num">${r.z.filter(x=>x.r.some(i=>i.s===s)).length}</td>`).join(''):'')+`<td class="r num"><b>${r.z.length}</b></td><td><div class="barc"><i style="width:${r.sh.toFixed(1)}px"></i><span class="num">${Math.round(r.sh)}%</span></div></td><td class="r num">${won(avg(r.z.map(O)))}</td><td class="r num"><b>${won(avg(r.z.map(P)))}</b></td><td class="r num">${won(med(r.z.map(P)))}</td><td class="r num">${r.z.length?Math.round(avg(r.z.map(x=>(1-P(x)/O(x))*100)))+'%':'–'}</td><td class="r num">${r.f}</td><td class="r num ${r.f>=5&&r.df>=10?'up':'note'}">${r.df>0?'+':''}${Math.round(r.df)}%p</td></tr>`).join('')+'</tbody>';
+  const BD=[[0,3],[3,5],[5,7],[7,10],[10,15],[15,1e9]],c=BD.map(([a,b])=>B.filter(x=>P(x)>=a*1e4&&P(x)<b*1e4).length),mx=Math.max(1,...c);
+  $('#pb').innerHTML=BD.map(([a,b],i)=>`<div class="pb"><span>${a?b>99?a+'만 원 이상':a+'~'+b+'만 원':b+'만 원 미만'}</span><div><i style="width:${c[i]/mx*100}%"></i></div><b class="num">${c[i]}개</b></div>`).join('');
+  const M=B.filter(x=>x.s.b==='마뗑킴').sort((a,b)=>Math.min(...a.r.map(i=>i.r))-Math.min(...b.r.map(i=>i.r)));
+  $('#mk').innerHTML=M.length?'<thead><tr><th>상품</th><th>순위</th><th class="r">실판가</th><th class="r">유형 중간값 대비</th></tr></thead><tbody>'+M.map(x=>{const t=typ(x.s),m=med(B.filter(y=>typ(y.s)===t).map(P)),d=Math.round((P(x)/m-1)*100);return `<tr><td><b>${esc(x.s.n)}</b><br><span class="note">${esc(t)}</span></td><td class="num">${rk(x.r)}</td><td class="r num">${won(P(x))}</td><td class="r num">${d>0?'+':''}${d}%</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td>선택한 사이트 BEST 50에 없음</td></tr></tbody>';
+  cards(T);
+}
+const rk=r=>[...new Set(r.map(i=>i.s))].map(s=>`${s} ${Math.min(...r.filter(i=>i.s===s).map(i=>i.r))}위`).join('<br>');
+function cards(T){
+  const z=(st.list==='BEST'?best(st.site):fresh()).filter(x=>st.type==='전체'?typ(x.s)!==EX:typ(x.s)===st.type).sort((a,b)=>Math.min(...a.r.map(i=>i.r))-Math.min(...b.r.map(i=>i.r)));
+  $('#cards').innerHTML=z.map(x=>{const u=safe((x.r.find(i=>i.u)||{}).u),t=typ(x.s),p=P(x),o=O(x);return `<div class="gi ${has(ed.map,x.s.k)?'ed':''}"><div class="im">${safe(x.s.img)?`<img src="${esc(x.s.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</div><span class="rkl">${rk(x.r).replace(/<br>/g,' · ')}</span><span class="bd">${esc(x.s.b)}</span><span class="n">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(x.s.n)}</a>`:esc(x.s.n)}</span><span class="num"><b>${won(p)}</b> <span class="note">판매가 ${won(o)}</span></span><select data-k="${esc(x.s.k)}" aria-label="${esc(x.s.n)} 유형">${[...T,EX].map(q=>`<option ${q===t?'selected':''}>${esc(q)}</option>`).join('')}</select></div>`}).join('')||'<div class="empty">해당하는 상품이 없음</div>';
+}
+$('#cards').onchange=e=>{const k=e.target.dataset.k;if(!k)return;ed.map[k]=e.target.value;save();const y=scrollY;render();scrollTo(0,y);const n=[...document.querySelectorAll('#cards select')].find(s=>s.dataset.k===k);if(n)n.focus({preventScroll:true});say('수정 저장됨 (이 브라우저)')};
+$('#tt').onclick=e=>{const b=e.target.closest('[data-t]');if(b){st.type=b.dataset.t;render();$('#cards').scrollIntoView({block:'start'})}};
+$('#add').onclick=()=>{const v=$('#nt').value.trim();if(!v)return say('유형 이름을 입력하세요.');if(v===EX||types().includes(v))return say('이미 있는 유형');delete ed.ren[v];ed.types.push(v);save();$('#nt').value='';render();say(v+' 추가됨')};
+$('#ren').onclick=()=>{const a=$('#ra').value,b=$('#rb').value.trim();if(!b||a===b)return say('바꿀 이름을 입력하세요.');
+  D.forEach(s=>{if(typ(s)===a)ed.map[s.k]=b});for(const k in ed.map)if(ed.map[k]===a)ed.map[k]=b;ed.types=[...new Set(ed.types.map(t=>t===a?b:t))];if(!ed.types.includes(b)&&b!==EX)ed.types.push(b);delete ed.ren[b];ed.ren[a]=b;if(st.type===a)st.type=b;save();$('#rb').value='';render();say(a+' → '+b+' 변경됨')};
+let arm=0;$('#rs').onclick=()=>{if(Date.now()-arm>4000){arm=Date.now();return say('한 번 더 누르면 이 브라우저의 수정이 모두 취소됨')}arm=0;ed={types:[],ren:{},map:{}};save();render();say('처음 분류로 되돌림')};
+$('#cp').onclick=async()=>{const n=Object.keys(ed.map).length;if(!n&&!ed.types.length&&!Object.keys(ed.ren).length)return say('수정한 내용이 없음');const t='지갑 유형 수정 '+st.wk+'\n'+JSON.stringify(ed);try{await navigator.clipboard.writeText(t);say('복사됨. Claude 대화에 붙여 넣으면 사이트에 반영됨')}catch(e){$('#tx').hidden=false;$('#tx').value=t;$('#tx').select();say('아래 내용을 직접 복사하세요.')}};
+const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+async function load(d){st.wk=d;D=(await get('data/wallet/'+d+'.json')).styles;render()}
+$('#wk').onchange=e=>load(e.target.value);
+(async()=>{try{base=await get('data/wallet/types.json');const ds=(await get('data/wallet/index.json')).sort().reverse();$('#wk').innerHTML=ds.map(d=>`<option>${esc(d)}</option>`).join('');await load(ds[0])}catch(e){$('#key').innerHTML='<li><b>자료를 불러오지 못함</b><span>새로고침해 주세요.</span></li>'}})();
+}
+</script>
+</body>
+</html>
