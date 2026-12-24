@@ -74,7 +74,7 @@ h2{color:var(--head);font:700 22px/1.25 "Archivo","Noto Sans KR",sans-serif;marg
 .br span{white-space:nowrap}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--mut);margin:0 0 10px;flex-wrap:wrap}.lg i{display:inline-block;width:10px;height:10px;margin-right:5px}
 .an{margin:16px 0 0;padding:14px 16px;background:var(--soft);border-radius:10px;list-style:none;font-size:15px}.an li{display:grid;grid-template-columns:4.6em 1fr;padding:4px 0}.an b{color:var(--head)}
-#mkw{max-height:452px;overflow:auto;border-bottom:1px solid var(--line)}#mk th{position:sticky;top:0;background:var(--bg);z-index:1}#mk td{height:82px}.wi{position:relative;width:80px;height:66px;overflow:hidden;background:#fff}.wi img{position:absolute;max-width:none;display:block}.wi .f{inset:0;width:100%;height:100%;object-fit:contain}#mk{min-width:640px}
+#cw{position:relative;overflow-y:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 10px 0 0}#mkw{max-height:452px;overflow:auto;border-bottom:1px solid var(--line)}#mk th{position:sticky;top:0;background:var(--bg);z-index:1}#mk td{height:82px}.wi{position:relative;width:80px;height:66px;overflow:hidden;background:#fff}.wi img{position:absolute;max-width:none;display:block}.wi .f{inset:0;width:100%;height:100%;object-fit:contain}#mk{min-width:640px}
 #cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:22px 16px}
 #cards .im{aspect-ratio:1}#cards select{width:100%;font-size:14px;margin-top:4px}#cards .ed select{border-color:var(--acc);border-width:2px}
 .rkl{color:var(--head);font-weight:700}
@@ -102,7 +102,7 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;f
 <div class="row"><select id="ra" aria-label="바꿀 유형"></select><span>→</span><input id="rb" placeholder="바꿀 이름" aria-label="바꿀 이름"><button class="btn" id="ren">변경</button><span class="note">이미 있는 이름을 쓰면 두 유형이 합쳐짐</span></div></details>
 <div class="row"><button class="btn" id="cp">수정 내용 복사</button><button class="btn" id="rs">내 수정 모두 취소</button><span class="note" id="msg" role="status"></span></div>
 <textarea id="tx" hidden readonly aria-label="수정 내용" style="width:100%;height:120px"></textarea>
-<div class="grid" id="cards"></div></section>
+<div id="cw" tabindex="0" aria-label="랭킹 상품 목록"><div class="grid" id="cards"></div></div></section>
 <p class="band note p0">실판가는 화면에 보이는 할인가. 판매가는 W컨셉은 화면의 정가, 무신사·29CM는 실판가 ÷ (1 − 할인율)로 역산해 천 원 단위로 반올림한 추정치. 한 스타일이 여러 번 오르면 가격을 평균 내어 1번만 계산. 사이트가 판매 수량을 공개하지 않아 순위와 스타일 수로 판단. 월렛백·파우치와 체인 지갑은 제외.</p>
 <script>
 {
@@ -159,9 +159,11 @@ const mn=x=>Math.min(...x.r.map(i=>i.r));
 const rk=r=>[...new Set(r.map(i=>i.s))].map(s=>`${s} ${Math.min(...r.filter(i=>i.s===s).map(i=>i.r))}위`).join('<br>');
 function cards(T){
   const z=(st.list==='BEST'?best(st.site):fresh()).filter(x=>st.type==='전체'?typ(x.s)!==EX:typ(x.s)===st.type).filter(x=>!st.b||bnd(x)===st.b).filter(x=>!st.m||x.r[0].m===st.m).map(x=>st.c?{s:x.s,r:x.r.filter(i=>i.c===st.c)}:x).filter(x=>x.r.length).sort((a,b)=>Math.min(...a.r.map(i=>i.r))-Math.min(...b.r.map(i=>i.r)));
-  $('#cards').innerHTML=z.map(x=>{const u=safe((x.r.find(i=>i.u)||{}).u),t=typ(x.s),p=P(x),o=O(x);return `<div class="gi ${has(ed.map,x.s.k)?'ed':''}"><div class="im">${safe(x.r[0].img)?`<img src="${esc(x.r[0].img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</div><span class="rkl">${rk(x.r).replace(/<br>/g,' · ')}</span><span class="bd">${esc(x.s.b)}</span><span class="n">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(x.s.n)}</a>`:esc(x.s.n)}</span><span class="num"><b>${won(p)}</b> <span class="note">판매가 ${won(o)}</span></span><span class="note">${esc(x.r[0].m)} · ${esc([...new Set(x.r.map(i=>i.c))].join(', '))}</span><select data-k="${esc(x.s.k)}" aria-label="${esc(x.s.n)} 유형">${T.map(q=>`<option ${q===t?'selected':''}>${esc(q)}</option>`).join('')}</select></div>`}).join('')||'<div class="empty">해당하는 상품이 없음</div>';
+  $('#cards').innerHTML=z.map(x=>{const u=safe((x.r.find(i=>i.u)||{}).u),t=typ(x.s),p=P(x),o=O(x);return `<div class="gi ${has(ed.map,x.s.k)?'ed':''}"><div class="im">${safe(x.r[0].img)?`<img src="${esc(x.r[0].img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</div><span class="rkl">${rk(x.r).replace(/<br>/g,' · ')}</span><span class="bd">${esc(x.s.b)}</span><span class="n">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(x.s.n)}</a>`:esc(x.s.n)}</span><span class="num"><b>${won(p)}</b> <span class="note">판매가 ${won(o)}</span></span><span class="note">${esc(x.r[0].m)} · ${esc([...new Set(x.r.map(i=>i.c))].join(', '))}</span><select data-k="${esc(x.s.k)}" aria-label="${esc(x.s.n)} 유형">${T.map(q=>`<option ${q===t?'selected':''}>${esc(q)}</option>`).join('')}</select></div>`}).join('')||'<div class="empty">해당하는 상품이 없음</div>';$('#cw').scrollTop=0;fit();
 }
-$('#cards').onchange=e=>{const k=e.target.dataset.k;if(!k)return;ed.map[k]=e.target.value;save();const y=scrollY;render();scrollTo(0,y);const n=[...document.querySelectorAll('#cards select')].find(s=>s.dataset.k===k);if(n)n.focus({preventScroll:true});say('수정 저장됨 (이 브라우저)')};
+const fit=()=>{const w=$('#cw'),c=[...document.querySelectorAll('#cards .gi')],t=[...new Set(c.map(e=>e.offsetTop))];w.style.maxHeight=t.length>3?(t[3]-10)+'px':'none'};
+addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);
+$('#cards').onchange=e=>{const k=e.target.dataset.k;if(!k)return;ed.map[k]=e.target.value;save();const y=scrollY,q=$('#cw').scrollTop;render();scrollTo(0,y);$('#cw').scrollTop=q;const n=[...document.querySelectorAll('#cards select')].find(s=>s.dataset.k===k);if(n)n.focus({preventScroll:true});say('수정 저장됨 (이 브라우저)')};
 $('#pan').onclick=e=>{if(e.target.id==='mr'){st.more=!st.more;return render()}const b=e.target.closest('[data-d]');if(!b)return;st.type='전체';st.m='';st.c='';st.b='';st.list='BEST';st[b.dataset.d]=b.dataset.v;render();$('#pl').scrollIntoView({block:'start'})};
 $('#f-b').onchange=e=>{st.b=e.target.value;render()};$('#f-m').onchange=e=>{st.m=e.target.value;render()};$('#f-c').onchange=e=>{st.c=e.target.value;render()};
 $('#add').onclick=()=>{const v=$('#nt').value.trim();if(!v)return say('유형 이름을 입력하세요.');if(v===EX||has(base.ren,v)||types().includes(v))return say('이미 있는 유형');delete ed.ren[v];ed.types.push(v);save();$('#nt').value='';render();say(v+' 추가됨')};
